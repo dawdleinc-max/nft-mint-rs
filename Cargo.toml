@@ -1,0 +1,42 @@
+[package]
+name = "nft-mint"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "http2", "rustls-tls"], default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+hex = "0.4"
+anyhow = "1"
+thiserror = "2"
+
+# Ethereum: alloy is the modern Rust EVM stack
+alloy = { version = "1", features = ["full", "json-rpc", "rpc-types-eth", "rpc-client", "signer-local", "signers", "consensus", "network"] }
+
+# secp256k1 direct C FFI for fastest signing
+secp256k1 = { version = "0.30", features = ["rand", "global-context"] }
+sha3 = "0.10"
+k256 = { version = "0.13", features = ["ecdsa", "schnorr"] }
+
+# Time, env
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Concurrency
+futures = "0.3"
+
+[[bin]]
+name = "mintbot"
+path = "src/main.rs"

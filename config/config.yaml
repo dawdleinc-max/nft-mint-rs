@@ -1,0 +1,119 @@
+# NFT Mint Bot Config
+# Usage: edit then run: python src/bot.py --config config/config.yaml
+
+# Mint targets (one or more drops to monitor)
+targets:
+  # Example OpenSea drop
+  - platform: opensea           # opensea | magiceden | direct
+    chain: base                 # opensea: ethereum, base, arbitrum, optimism, polygon, zora, blast
+    contract: "0x0000000000000000000000000000000000000000"  # NFT contract address
+    quantity: 1                 # per wallet
+    slug: ""                    # OpenSea drop slug (optional, used for auto-schedule polling)
+    # Direct contract mint (skip OpenSea — works on any chain when contract has open public mint):
+    # platform: direct
+    # mint_function: "mint(uint256)"   # function signature
+    # mint_args: [1]                    # args
+    # mint_value_eth: 0.001             # eth per mint
+    # max_per_wallet: 5
+
+# Mint timing — bot sleeps until ~5s before, then warm-up + hammer
+schedule:
+  # ISO 8601 UTC. Set null to fire immediately.
+  start_time: null              # e.g. "2026-05-20T17:00:00Z"
+  warmup_lead_seconds: 3        # pre-fetch nonces, warm connections (lower for fast servers)
+  hammer_lead_seconds: 1.0      # start hammering swap() endpoint (lower = beat competition)
+  hammer_interval_ms: 100       # delay between retries (lower = more attempts)
+  poll_schedule_interval_s: 30  # poll OpenSea for schedule changes (auto-reschedule)
+  max_hammer_attempts: 200
+
+# Wallets — one or more private keys
+wallets:
+  - name: w0
+    private_key: ""             # 0x... 64 hex chars
+  # - name: w1
+  #   private_key: ""
+
+# Per-chain RPC + gas config
+chains:
+  ethereum:
+    rpc: "https://ethereum-rpc.publicnode.com"
+    chain_id: 1
+    eip1559: true
+    max_priority_gwei: 0.5
+    max_fee_gwei: 30
+    explorer: "https://etherscan.io/tx/"
+  base:
+    rpc: "https://mainnet-preconf.base.org"   # preconfirmation RPC for fastest tx
+    chain_id: 8453
+    eip1559: true
+    max_priority_gwei: 0.001
+    max_fee_gwei: 0.05
+    explorer: "https://basescan.org/tx/"
+    has_preconf: true             # use base_transactionStatus for fast confirm
+  arbitrum:
+    rpc: "https://arb1.arbitrum.io/rpc"
+    chain_id: 42161
+    eip1559: true
+    max_priority_gwei: 0.01
+    max_fee_gwei: 0.5
+    explorer: "https://arbiscan.io/tx/"
+  optimism:
+    rpc: "https://mainnet.optimism.io"
+    chain_id: 10
+    eip1559: true
+    max_priority_gwei: 0.001
+    max_fee_gwei: 0.05
+    explorer: "https://optimistic.etherscan.io/tx/"
+  polygon:
+    rpc: "https://polygon-rpc.com"
+    chain_id: 137
+    eip1559: true
+    max_priority_gwei: 30
+    max_fee_gwei: 200
+    explorer: "https://polygonscan.com/tx/"
+  zora:
+    rpc: "https://rpc.zora.energy"
+    chain_id: 7777777
+    eip1559: true
+    max_priority_gwei: 0.001
+    max_fee_gwei: 0.05
+    explorer: "https://explorer.zora.energy/tx/"
+  blast:
+    rpc: "https://rpc.blast.io"
+    chain_id: 81457
+    eip1559: true
+    max_priority_gwei: 0.001
+    max_fee_gwei: 0.05
+    explorer: "https://blastscan.io/tx/"
+  abstract:
+    rpc: "https://api.mainnet.abs.xyz"
+    chain_id: 2741
+    eip1559: true
+    max_priority_gwei: 0.001
+    max_fee_gwei: 0.05
+    explorer: "https://abscan.org/tx/"
+
+# OpenSea internal API config
+opensea:
+  gql_endpoint: "https://gql.opensea.io/graphql"
+  app_id: "os2-web"
+  origin: "https://opensea.io"
+  # Cookies — get from logged-in browser (DevTools > Application > Cookies)
+  # Or use SIWE auto-auth: leave blank and bot will sign-in with first wallet
+  access_token: ""
+  refresh_token: ""
+
+# Magic Eden config
+magiceden:
+  api_endpoint: "https://api-mainnet.magiceden.io/v3/rtp"   # Reservoir-based mint API
+  # Per-chain API path
+  paths:
+    ethereum: "/ethereum"
+    base: "/base"
+    polygon: "/polygon"
+    arbitrum: "/arbitrum"
+
+# Logging
+logging:
+  level: INFO
+  file: logs/mint.log
